@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Helpdesk Kampus</title><link rel="stylesheet" href="/static/style.css"></head>
+<body><div id="app" v-cloak>
+<p class="alert" role="alert" v-if="error">{{ error }}</p>
+
+<main class="auth" v-if="!token">
+  <section class="hero"><h1>Helpdesk Kampus</h1><p>Laporkan kendala akademik, jaringan, fasilitas, atau keuangan, lalu pantau sampai selesai.</p></section>
+  <form class="card" @submit.prevent="isNew ? register() : login()">
+    <h2>{{ isNew ? "Buat akun" : "Masuk" }}</h2>
+    <label>Username<input v-model="username" autocomplete="username" required></label>
+    <label>Password<input v-model="password" type="password" :autocomplete="isNew ? 'new-password' : 'current-password'" required></label>
+    <small v-if="isNew">Minimal 8 karakter, tidak pasaran, dan tidak hanya angka.</small>
+    <button class="primary">{{ isNew ? "Daftar" : "Masuk" }}</button>
+    <button type="button" class="link" @click="isNew = !isNew; error = ''">{{ isNew ? "Sudah punya akun? Masuk" : "Belum punya akun? Daftar" }}</button>
+  </form>
+</main>
+
+<template v-else>
+  <header><strong>Helpdesk Kampus</strong><span>{{ user.username }} <em v-if="user.is_staff">Admin</em></span><button @click="logout">Keluar</button></header>
+  <main class="dash">
+    <nav class="stats" aria-label="Filter status">
+      <button v-for="(n,k) in labels" :key="k" :class="[k, { on: filter === k }]" :aria-pressed="filter === k" @click="filter = filter === k ? '' : k; load()"><b>{{ stats[k] ?? 0 }}</b>{{ n }}</button>
+    </nav>
+    <div class="toolbar">
+      <form @submit.prevent="load"><input v-model="q" placeholder="Cari judul atau deskripsi" aria-label="Cari tiket"><button>Cari</button></form>
+      <button class="primary" @click="creating = !creating">{{ creating ? "Tutup" : "+ Tiket baru" }}</button>
+    </div>
+    <form class="card" v-if="creating" @submit.prevent="add">
+      <label>Judul<input v-model="draft.title" maxlength="150" required></label>
+      <div class="row">
+        <label>Kategori<select v-model="draft.category"><option v-for="c in ['akademik','jaringan','fasilitas','keuangan']">{{ c }}</option></select></label>
+        <label>Prioritas<select v-model="draft.priority"><option v-for="p in ['rendah','sedang','tinggi']">{{ p }}</option></select></label>
+      </div>
+      <label>Deskripsi<textarea v-model="draft.description" maxlength="2000" required></textarea></label>
+      <button class="primary">Kirim tiket</button>
+    </form>
+    <div class="split">
+      <ul class="list">
+        <li v-if="!tickets.length" class="empty">Tidak ada tiket. Buat yang baru atau ubah pencarian.</li>
+        <li v-for="t in tickets" :key="t.id"><button :class="{ on: selected === t.id }" @click="selected = t.id">
+          <span class="title">#{{ t.id }} {{ t.title }}</span>
+          <span><i :class="t.status">{{ labels[t.status] }}</i> <i :class="t.priority">{{ t.priority }}</i> {{ t.category }}</span>
+        </button></li>
+      </ul>
+      <article class="card" v-if="current">
+        <h2>{{ current.title }}</h2>
+        <small>Dari {{ current.owner }}, {{ date(current.created_at) }}</small>
+        <p class="desc">{{ current.description }}</p>
+        <label v-if="user.is_staff">Ubah status<select :value="current.status" @change="setStatus(current, $event.target.value)"><option v-for="(n,k) in labels" :value="k">{{ n }}</option></select></label>
+        <h3>Percakapan</h3>
+        <p v-if="!current.comments.length" class="empty">Belum ada balasan.</p>
+        <div class="bubble" v-for="c in current.comments" :key="c.id" :class="{ mine: c.author === user.username }"><small>{{ c.author }} · {{ date(c.created_at) }}</small>{{ c.body }}</div>
+        <form class="reply" @submit.prevent="comment(current)"><input v-model="replies[current.id]" maxlength="1000" placeholder="Tulis balasan" aria-label="Balasan" required><button class="primary">Kirim</button></form>
+      </article>
+      <p class="card empty" v-else>Pilih tiket untuk melihat detailnya.</p>
+    </div>
+  </main>
+</template>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/vue/3.5.13/vue.global.prod.min.js"></script>
+<script src="/static/app.js"></script></body></html>
