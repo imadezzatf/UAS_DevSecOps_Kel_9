@@ -1,0 +1,9 @@
+# Reviewer default
+*                        @imadezzatf
+
+# Pipeline
+/.github/                @imadezzatf @raihanavandi25-pixel
+
+# Secret scanning
+/.gitleaks.toml          @FaeyDev
+/.pre-commit-config.yaml @FaeyDev
