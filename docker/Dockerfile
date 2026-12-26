@@ -1,6 +1,6 @@
 FROM python:3.12-slim AS build
-COPY app/requirements.txt .
-RUN pip install --no-cache-dir --prefix=/install -r requirements.txt
+COPY app/requirements.lock .
+RUN pip install --no-cache-dir --prefix=/install --only-binary :all: --require-hashes -r requirements.lock
 
 FROM python:3.12-slim
 COPY --from=build /install /usr/local
