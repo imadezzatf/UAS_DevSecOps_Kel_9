@@ -7,6 +7,7 @@ spec:
   template:
     metadata: {labels: {app: db}}
     spec:
+      automountServiceAccountToken: false
       containers:
         - name: postgres
           image: postgres:17-alpine
@@ -19,8 +20,8 @@ spec:
           readinessProbe:
             exec: {command: [pg_isready, -U, todo]}
           resources:
-            requests: {cpu: 100m, memory: 128Mi}
-            limits: {cpu: 500m, memory: 512Mi}
+            requests: {cpu: 100m, memory: 128Mi, ephemeral-storage: 100Mi}
+            limits: {cpu: 500m, memory: 512Mi, ephemeral-storage: 500Mi}
           volumeMounts: [{name: data, mountPath: /var/lib/postgresql/data}]
       volumes:
         - name: data
@@ -69,8 +70,8 @@ spec:
             httpGet: {path: /health, port: 8000, httpHeaders: [{name: Host, value: localhost}]}
             initialDelaySeconds: 15
           resources:
-            requests: {cpu: 100m, memory: 128Mi}
-            limits: {cpu: 500m, memory: 256Mi}
+            requests: {cpu: 100m, memory: 128Mi, ephemeral-storage: 100Mi}
+            limits: {cpu: 500m, memory: 256Mi, ephemeral-storage: 500Mi}
           securityContext:
             allowPrivilegeEscalation: false
             capabilities: {drop: [ALL]}
