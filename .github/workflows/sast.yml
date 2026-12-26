@@ -28,7 +28,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install --only-binary :all: -r app/requirements.txt
+      - run: |
+          pip install --only-binary :all: -r app/requirements.txt
       - run: cd app && coverage run --source=config,tickets manage.py test && coverage xml -o coverage.xml
       - uses: SonarSource/sonarqube-scan-action@70bad232163b09d998ea0707ee80c0ec80798c16 # v8.5.1
         env:
