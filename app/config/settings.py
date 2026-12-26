@@ -10,6 +10,7 @@ INSTALLED_APPS = ["django.contrib.auth", "django.contrib.contenttypes",
 MIDDLEWARE = ["django.middleware.security.SecurityMiddleware",
               "whitenoise.middleware.WhiteNoiseMiddleware",
               "django.middleware.common.CommonMiddleware",
+              "django.middleware.csrf.CsrfViewMiddleware",
               "django.middleware.clickjacking.XFrameOptionsMiddleware"]
 ROOT_URLCONF = "config.urls"
 WSGI_APPLICATION = "config.wsgi.application"
